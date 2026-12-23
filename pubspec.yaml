@@ -22,7 +22,7 @@ homepage: https://github.com/ee19971/l78z
 # of the product and file versions while build-number is used as the build suffix.
 # 用户看到的版本号。build 号必须单调递增——它会被当作安卓的 versionCode，
 # 改小会导致覆盖安装时报 INSTALL_FAILED_VERSION_DOWNGRADE。
-version: 4.0.0+500
+version: 4.0.1+501
 
 environment:
   sdk: ^3.13.5
@@ -119,7 +119,11 @@ flutter:
   # （全量 15.7MB → 3.3MB），生僻字由设置里的 fontFamilyFallback 兜底。
   #
   # 霞鹜文楷 GB（LXGW WenKai GB，SIL OFL 1.1）是中英文默认字体：
-  # Regular/Medium 两个字重同样按 GB2312 + ASCII 子集化（19.5MB → 3.5MB），
+  # Regular/Medium 按「GB2312 + 应用真实渲染字符语料 + 拉丁扩展」子集化
+  # （全量 25MB → 4.0MB/个）。上一版只按一张有缺口的字表裁，漏了 73 个
+  # GB2312 常用字（二/件/哈/服/隐/宁/政/叠……），这些字回退到其他字体
+  # 形成混排；语料口径 = lib 字符串字面量 ∪ 文本资产 ∪ GB2312，
+  # tool 之外由 verify 脚本核对覆盖率（GB2312 必须 100%）。
   # Medium 挂 500/700 两档，让加粗文本有真实的中等字重而不是被直接忽略。
   fonts:
     - family: NotoSansSC
@@ -168,8 +172,8 @@ msix_config:
   publisher_display_name: 互传助手
   # identity_name 不要改：改了系统会当成另一个应用，无法覆盖安装。
   identity_name: com.l78z.desktop
-  # 必须与 pubspec.yaml 的 version（4.0.0+500）对齐，且四段式。
-  msix_version: 4.0.0.0
+  # 必须与 pubspec.yaml 的 version（4.0.1+501）对齐，且四段式。
+  msix_version: 4.0.1.0
   architectures:
     - x64
   certificate_path: certs/l78z-dev.pfx

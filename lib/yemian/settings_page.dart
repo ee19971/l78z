@@ -363,7 +363,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontFamily: kFontFamilyCustom,
-                      fontFamilyFallback: ['sans-serif'],
+                      fontFamilyFallback: ['NotoSansSC', 'sans-serif'],
                     ),
                   ),
                 ],
@@ -451,7 +451,7 @@ class _SettingsPageState extends State<SettingsPage> {
             style: TextStyle(
               fontSize: 13,
               fontFamily: family,
-              fontFamilyFallback: const ['sans-serif'],
+              fontFamilyFallback: const ['NotoSansSC', 'sans-serif'],
             ),
           ),
         ],

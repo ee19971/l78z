@@ -77,8 +77,10 @@ void main() {
 
     expect(find.text('节日'), findsOneWidget);
 
-    // 回到 2026 年 1 月，点开元旦：网格小字 + 详情栏节日行 + 高亮行。
-    for (var i = 0; i < 9; i++) {
+    // 回到当年 1 月，点开元旦：网格小字 + 详情栏节日行 + 高亮行。
+    // 次数不能写死：本用例 2026-10 写就时当月正好 10 月，9 次左箭头恰好
+    // 到 1 月；月份随真实日历走，写死会在 11 月起永远打偏（曾红过一次）。
+    for (var i = 0; i < DateTime.now().month - 1; i++) {
       await tester.tap(find.byIcon(Icons.chevron_left));
     }
     await tester.pumpAndSettle();

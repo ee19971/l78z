@@ -103,14 +103,15 @@ class _MyAppState extends State<MyApp> {
             AppLocalizations.delegate,
           ],
           supportedLocales: const [Locale('en'), Locale('zh')],
-          // 换字体族时同步给 textTheme 设 fontFamily；生僻字回落系统字体，
-          // 靠 fontFamilyFallback 兜底，避免子集化字体缺字显示豆腐块。
+          // 换字体族时同步给 textTheme 设 fontFamily；缺字回落链先试内置的
+          // 思源黑体（与主字体同为打包字体，风格统一），再落到平台字体，
+          // 避免子集化字体缺字时直接蹦到系统默认字体显得突兀。
           theme: family == null
               ? base
               : base.copyWith(
                   textTheme: base.textTheme.apply(
                     fontFamily: family,
-                    fontFamilyFallback: const ['sans-serif'],
+                    fontFamilyFallback: const ['NotoSansSC', 'sans-serif'],
                   ),
                 ),
           // 全局字号缩放：设置页拖滑杆即时生效，覆盖所有文本样式。
@@ -256,11 +257,3 @@ class _HomePageState extends State<HomePage> {
 
 }
 
-// --- 页面占位组件 ---
-
-// class CalendarPage extends StatelessWidget {
-//   const CalendarPage({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) => const Center(child: Text('日历页面'));
-// }

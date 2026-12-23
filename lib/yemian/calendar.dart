@@ -65,6 +65,8 @@ class _CalendarPageState extends State<CalendarPage> {
   //
   // 详情不止四行——加上农历完整日期和「距今」后有六行，预留太小会把它
   // 挤成滚动条，而上方日历本来就该是「一眼扫过」的角色。
+  // 注意别调大：预留是从窗口高度里扣掉日历的，280 是紧凑竖屏（280×480）
+  // 下月历格子还能放下「数字+小字」的下限，再大格子内容就溢出了。
   static const double _minDetailReserve = 280;
   // 单指滑动触发距离
   static const double _swipeThreshold = 60;
@@ -75,6 +77,16 @@ class _CalendarPageState extends State<CalendarPage> {
   late final DateTime _today;
   late DateTime _selectedDate;
   CalendarView _view = CalendarView.month;
+
+  // 窄屏详情区的滚动控制器：选中日期变化时把详情滚回顶部，
+  // 新日期的历法信息立刻可见（宽屏右栏不挂它，滚动位置保持不动）。
+  final ScrollController _detailScroll = ScrollController();
+
+  @override
+  void dispose() {
+    _detailScroll.dispose();
+    super.dispose();
+  }
 
   // 手势状态
   final Map<int, Offset> _activePointers = {};
@@ -173,9 +185,17 @@ class _CalendarPageState extends State<CalendarPage> {
         return Column(
           children: [
             _buildCalendarPane(constraints.maxWidth, bodyHeight),
+            // 细分隔线：与宽屏两栏间的 VerticalDivider 呼应，把「一览的日历」
+            // 和「细读的详情」两块在视觉上分开
+            const Divider(height: 1, thickness: 1),
             Expanded(
               child: SingleChildScrollView(
-                child: _buildDateDetail(_selectedDate),
+                controller: _detailScroll,
+                // 卡片化 + 留边：与宽屏右侧面板同一套样式，详情文字不再贴屏幕边
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                  child: _buildDateDetail(_selectedDate, asPanel: true),
+                ),
               ),
             ),
           ],
@@ -349,7 +369,9 @@ class _CalendarPageState extends State<CalendarPage> {
   void _shiftMonth(int delta) {
     setState(() {
       final m = _focusedMonth.month - 1 + delta;
-      final year = _focusedMonth.year + m ~/ 12;
+      // m 可为负（1 月再上一月 → -1），~/ 向零取整会把 -1 算成 0 年，
+      // 显示成「同年 12 月」；向下取整才是正确的跨年回退。
+      final year = _focusedMonth.year + (m / 12).floor();
       final month = m % 12 + 1;
       _focusedMonth = DateTime(year, month);
       _selectedDate = _sameDayIn(_selectedDate, year, month);
@@ -738,11 +760,25 @@ class _CalendarPageState extends State<CalendarPage> {
         );
 
     return InkWell(
-      onTap: () => setState(() {
-        _selectedDate = date;
-        _focusedMonth = DateTime(date.year, date.month);
-        if (_view == CalendarView.year) _view = CalendarView.month;
-      }),
+      onTap: () {
+        final changed = !_isSameDay(date, _selectedDate);
+        setState(() {
+          _selectedDate = date;
+          _focusedMonth = DateTime(date.year, date.month);
+          if (_view == CalendarView.year) _view = CalendarView.month;
+        });
+        // 窄屏详情在日历下方：换日期就滚回顶部，别让用户对着旧日期的
+        // 详情看；宽屏右栏没挂这个 controller，此处自然跳过。
+        if (changed &&
+            _detailScroll.hasClients &&
+            _detailScroll.offset > 0) {
+          _detailScroll.animateTo(
+            0,
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+          );
+        }
+      },
       child: Container(
         margin: compact ? const EdgeInsets.all(2) : null,
         padding: compact ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 8),
@@ -921,12 +957,17 @@ class _CalendarPageState extends State<CalendarPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 标签列 48 → 72：五字中文标签（伊斯兰历/希伯来历）与英文
+          // "Solar Term" 在 48px 下会折成两行，把整行高度撑乱
           SizedBox(
-            width: 48,
+            width: 72,
             child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: textTheme.labelMedium
                     ?.copyWith(color: Theme.of(context).hintColor)),
           ),
+          const SizedBox(width: 8),
           Expanded(child: Text(value, style: textTheme.bodyMedium)),
         ],
       ),
