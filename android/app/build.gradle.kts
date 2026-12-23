@@ -46,6 +46,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // 显式挂载项目的混淆规则：不依赖当前 Flutter 版本是否自动附加
+            // （FlutterPlugin 仅在文件存在时自动加，且新旧版本行为不一）。
+            // 规则内容见 proguard-rules.pro——缺了它 shared_preferences
+            // 启动即 NoSuchMethodError。
+            proguardFiles("proguard-rules.pro")
         }
     }
 }
