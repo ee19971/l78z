@@ -22,7 +22,7 @@ homepage: https://github.com/ee19971/l78z
 # of the product and file versions while build-number is used as the build suffix.
 # 用户看到的版本号。build 号必须单调递增——它会被当作安卓的 versionCode，
 # 改小会导致覆盖安装时报 INSTALL_FAILED_VERSION_DOWNGRADE。
-version: 4.0.1+502
+version: 4.0.1+503
 
 environment:
   sdk: ^3.13.5
@@ -173,7 +173,7 @@ msix_config:
   publisher_display_name: 互传助手
   # identity_name 不要改：改了系统会当成另一个应用，无法覆盖安装。
   identity_name: com.l78z.desktop
-  # 必须与 pubspec.yaml 的 version（4.0.1+502）对齐，且四段式。
+  # 必须与 pubspec.yaml 的 version（4.0.1+503）对齐，且四段式。
   msix_version: 4.0.1.0
   architectures:
     - x64
