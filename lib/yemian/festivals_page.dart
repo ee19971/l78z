@@ -5,7 +5,7 @@
 
 //Copyright (c) 2026 by ee19971 3180749809@qq.com, All Rights Reserved.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'festival_names.dart';

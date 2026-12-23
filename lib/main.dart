@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:icu_kit/icu_kit.dart';
 import 'package:l78z/src/rust/frb_generated.dart';
 import 'package:shared_preferences/shared_preferences.dart';
